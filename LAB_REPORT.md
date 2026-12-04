@@ -106,3 +106,5 @@ Je choisis la macro-F1 comme métrique principale parce qu'elle donne le même p
 ## Étape 8 — Sélection et test final
 
 Je sélectionne le Run A (`808b55333f844f9b9e4e7e0bd245cf91`) avant de consulter le jeu de test. Sa macro-F1 de validation au dernier epoch est la meilleure des trois : 0,6321 ; son accuracy est de 0,6466. Il est également le plus rapide des trois essais (99,32 s). Limite : la comparaison utilise une seule graine et seulement 133 images de validation ; le classement pourrait varier sur un autre échantillon.
+
+Le test final du Run A a été effectué après sa sélection. Le fichier `reports/test_metrics.json` confirme le Run ID `808b55333f844f9b9e4e7e0bd245cf91`. Sur les 128 images de test, l'accuracy est de 0,6484 (64,84 %) et la macro-F1 de 0,6445.
