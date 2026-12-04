@@ -3,6 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import platform
+import subprocess
+import sys
+from importlib.metadata import version
+
+import torch
 
 
 def training_data_identity(
@@ -31,7 +37,7 @@ def training_data_identity(
 def build_run_manifest(params: dict, device: str, mlflow_run_id: str) -> dict:
     """Build experiment provenance metadata.
 
-    TODO: collect at least:
+    _TODO: collect at least:
       - Git commit SHA and whether the working tree is dirty;
       - identity of the prepared training + validation manifests;
       - Python, PyTorch, torchvision, DVC and MLflow versions;
@@ -42,7 +48,49 @@ def build_run_manifest(params: dict, device: str, mlflow_run_id: str) -> dict:
     Hints: subprocess, platform, importlib.metadata, torch,
     training_data_identity().
     """
-    raise NotImplementedError("Implement run provenance capture")
+    def git(*args: str) -> str | None:
+        result = subprocess.run(
+            ["git", *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain", "--untracked-files=normal")
+
+    return {
+        "git": {
+            "commit_sha": commit,
+            "dirty": bool(status) if status is not None else None,
+        },
+        "data": {
+            "training_data_identity": training_data_identity(),
+        },
+        "environment": {
+            "platform": platform.platform(),
+            "python": sys.version.split()[0],
+            "torch": torch.__version__,
+            "torchvision": version("torchvision"),
+            "dvc": version("dvc"),
+            "mlflow": version("mlflow"),
+            "cuda_runtime": torch.version.cuda,
+        },
+        "configuration": {
+            "image_size": int(params["data"]["image_size"]),
+            "batch_size": int(params["train"]["batch_size"]),
+            "epochs": int(params["train"]["epochs"]),
+            "learning_rate": float(params["train"]["learning_rate"]),
+            "dropout": float(params["train"]["dropout"]),
+            "augmentation": dict(params["augmentation"]),
+        },
+        "execution": {
+            "device": device,
+            "random_state": int(params["train"]["random_state"]),
+            "mlflow_run_id": mlflow_run_id,
+        },
+    }
 
 
 def write_run_manifest(params: dict, device: str, mlflow_run_id: str, path: Path) -> dict:

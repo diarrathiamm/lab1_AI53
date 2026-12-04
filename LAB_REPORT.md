@@ -44,3 +44,11 @@ Le pipeline contient quatre étapes : `validate`, `prepare`, `train` et `evaluat
 `prepare` dépend du rapport qualité pour ne traiter que des données validées. Il dépend aussi directement de `data/raw` : si les images brutes changent, la préparation doit être refaite.
 
 Une modification des paramètres d'entraînement, comme `train.learning_rate`, doit relancer `train`, sans relancer la validation ni la préparation. `evaluate` suit `selection.run_id` afin que le résultat du test corresponde toujours au modèle sélectionné. Les scores du test sont suivis comme métriques dans `reports/test_metrics.json`.
+
+## Étape 5 — Traçabilité des entraînements
+
+Chaque entraînement crée un Run MLflow. Son manifeste indique le commit Git, l'identité des données d'entraînement et de validation, les versions logicielles, les paramètres et le Run ID.
+
+### Question 4
+
+Git conserve l'historique du code et de la configuration. DVC suit les versions des données et les dépendances du pipeline. MLflow enregistre, pour chaque entraînement, les paramètres, les métriques, les rapports et le modèle.
