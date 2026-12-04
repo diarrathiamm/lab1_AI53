@@ -24,3 +24,11 @@ Les graines de Python, NumPy et PyTorch sont maintenant fixées. Le générateur
 ### Question 2
 
 `random_state=42` ne garantit pas des résultats identiques bit à bit sur tous les ordinateurs. Le matériel, les versions des logiciels et certaines opérations GPU peuvent produire des différences.
+
+## Étape 2 — Versionner les images
+
+Les trois archives ont passé la vérification SHA-256. Le jeu extrait contient 1 034 images d’entraînement, 133 de validation et 128 de test.
+
+### Question 3
+
+Le dépôt Git distant conserve le code, la configuration et le fichier `data/raw.dvc`, qui désigne la version des images. Le stockage DVC distant conserve les images elles-mêmes. `git push` ne transfère pas les images gérées par DVC : il faut aussi exécuter `dvc push`.
