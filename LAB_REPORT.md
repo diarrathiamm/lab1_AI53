@@ -32,3 +32,7 @@ Les trois archives ont passé la vérification SHA-256. Le jeu extrait contient 
 ### Question 3
 
 Le dépôt Git distant conserve le code, la configuration et le fichier `data/raw.dvc`, qui désigne la version des images. Le stockage DVC distant conserve les images elles-mêmes. `git push` ne transfère pas les images gérées par DVC : il faut aussi exécuter `dvc push`.
+
+## Étape 3 — Contrôle qualité des données
+
+Le validateur vérifie les trois ensembles, les trois classes, leurs effectifs et le décodage complet de chaque image. Les fichiers de métadonnées sans extension d’image ne sont pas comptés. Résultat sur les données du projet : PASS, 1 295 images.
