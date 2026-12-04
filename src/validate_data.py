@@ -69,7 +69,7 @@ def validate_dataset(raw_root: Path) -> dict:
 
     return report
 
-
+# The quality report depends only on the checked dataset content.
 def main() -> None:
     report = validate_dataset(Path("data/raw"))
     Path("reports").mkdir(exist_ok=True)

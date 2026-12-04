@@ -52,3 +52,34 @@ Chaque entraînement crée un Run MLflow. Son manifeste indique le commit Git, l
 ### Question 4
 
 Git conserve l'historique du code et de la configuration. DVC suit les versions des données et les dépendances du pipeline. MLflow enregistre, pour chaque entraînement, les paramètres, les métriques, les rapports et le modèle.
+
+## Étape 6 — Prévoir les recalculs DVC
+
+Hypothèse : tous les résultats sont déjà à jour, les changements sont étudiés séparément et le Run sélectionné reste le même.
+
+| Changement | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| `train.learning_rate` change | REUSED | REUSED | RERUN | REUSED |
+| `data.image_size` change | REUSED | RERUN | RERUN | NEEDS UPDATE |
+| Commentaire ajouté dans `src/validate_data.py`, rapport identique | RERUN | REUSED | REUSED | REUSED |
+| `README.md` modifié seul | REUSED | REUSED | REUSED | REUSED |
+
+Changer `train.learning_rate` modifie un paramètre déclaré pour TRAIN : TRAIN se relance. Les entrées de VALIDATE et PREPARE ne changent pas. Le Run sélectionné reste fixe, donc EVALUATE conserve ses entrées.
+
+Modifier `src/validate_data.py` change une dépendance de VALIDATE, qui se relance. Si le rapport qualité produit reste identique, PREPARE reçoit la même entrée ; TRAIN et EVALUATE conservent aussi leurs entrées.
+
+### Choix avant les expériences
+
+La métrique principale pour choisir le modèle sera la macro-F1 de validation au dernier epoch : elle donne la même importance aux trois classes. En cas d'égalité, je comparerai l'accuracy de validation, puis la durée d'entraînement.
+
+Je prévois qu'abaisser le taux d'apprentissage de 0,001 à 0,0003 rendra les mises à jour des poids plus petites. Avec seulement quatre epochs, cela pourrait ralentir la convergence et diminuer le score final.
+
+### Vérifications observées
+
+| Exécution | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Run A initial | RERUN | RERUN | RERUN | NOT RUN |
+| Relance sans changement | REUSED | REUSED | REUSED | NOT RUN |
+| Commentaire dans le validateur | RERUN | REUSED | REUSED | NOT RUN |
+
+Le Run A a pour identifiant MLflow `808b55333f844f9b9e4e7e0bd245cf91`. Au dernier epoch : accuracy de validation = 0,6466 ; macro-F1 de validation = 0,6321 ; durée d'entraînement = 99,32 s. Le test avec le commentaire confirme la prévision : le rapport qualité n'a pas changé, donc la préparation et l'entraînement ont été réutilisés.
