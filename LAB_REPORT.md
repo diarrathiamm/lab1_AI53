@@ -36,3 +36,11 @@ Le dépôt Git distant conserve le code, la configuration et le fichier `data/ra
 ## Étape 3 — Contrôle qualité des données
 
 Le validateur vérifie les trois ensembles, les trois classes, leurs effectifs et le décodage complet de chaque image. Les fichiers de métadonnées sans extension d’image ne sont pas comptés. Résultat sur les données du projet : PASS, 1 295 images.
+
+## Étape 4 — Pipeline DVC
+
+Le pipeline contient quatre étapes : `validate`, `prepare`, `train` et `evaluate`.
+
+`prepare` dépend du rapport qualité pour ne traiter que des données validées. Il dépend aussi directement de `data/raw` : si les images brutes changent, la préparation doit être refaite.
+
+Une modification des paramètres d'entraînement, comme `train.learning_rate`, doit relancer `train`, sans relancer la validation ni la préparation. `evaluate` suit `selection.run_id` afin que le résultat du test corresponde toujours au modèle sélectionné. Les scores du test sont suivis comme métriques dans `reports/test_metrics.json`.
