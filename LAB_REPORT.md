@@ -102,3 +102,7 @@ B obtient un score final inférieur à A, ce qui va dans le sens de la prévisio
 ### Question 6
 
 Je choisis la macro-F1 comme métrique principale parce qu'elle donne le même poids aux trois classes. Je réserve le jeu de test pour une seule évaluation après le choix du modèle, afin qu'il ne serve pas à sélectionner ou ajuster les candidats.
+
+## Étape 8 — Sélection et test final
+
+Je sélectionne le Run A (`808b55333f844f9b9e4e7e0bd245cf91`) avant de consulter le jeu de test. Sa macro-F1 de validation au dernier epoch est la meilleure des trois : 0,6321 ; son accuracy est de 0,6466. Il est également le plus rapide des trois essais (99,32 s). Limite : la comparaison utilise une seule graine et seulement 133 images de validation ; le classement pourrait varier sur un autre échantillon.
