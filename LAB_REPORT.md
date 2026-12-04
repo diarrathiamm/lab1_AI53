@@ -81,5 +81,8 @@ Je prévois qu'abaisser le taux d'apprentissage de 0,001 à 0,0003 rendra les mi
 | Run A initial | RERUN | RERUN | RERUN | NOT RUN |
 | Relance sans changement | REUSED | REUSED | REUSED | NOT RUN |
 | Commentaire dans le validateur | RERUN | REUSED | REUSED | NOT RUN |
+| Run B : `train.learning_rate=0.0003` | REUSED | REUSED | RERUN | NOT RUN |
 
 Le Run A a pour identifiant MLflow `808b55333f844f9b9e4e7e0bd245cf91`. Au dernier epoch : accuracy de validation = 0,6466 ; macro-F1 de validation = 0,6321 ; durée d'entraînement = 99,32 s. Le test avec le commentaire confirme la prévision : le rapport qualité n'a pas changé, donc la préparation et l'entraînement ont été réutilisés.
+
+Le Run B (`2bd3adf9671247328a9dc78a75a32368`) a utilisé `learning_rate=0.0003`. Au dernier epoch, son accuracy de validation est 0,6165, sa macro-F1 est 0,6091 et sa durée d'entraînement est 119,27 s. DVC a réutilisé VALIDATE et PREPARE et relancé uniquement TRAIN, conformément à la prévision. Par rapport au Run A (macro-F1 = 0,6321), ce résultat est compatible avec une convergence plus lente en quatre epochs ; un seul essai ne suffit pas à conclure que ce taux est toujours moins bon.
