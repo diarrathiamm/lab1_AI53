@@ -90,3 +90,15 @@ Le Run B (`2bd3adf9671247328a9dc78a75a32368`) a utilisé `learning_rate=0.0003`.
 ## Étape 7 — Comparer trois expériences contrôlées
 
 Pour le Run C, je reprends les paramètres du Run A et augmente uniquement le dropout de 0,30 à 0,50. Je prévois que cette régularisation réduira le surapprentissage, mais qu'elle pourrait aussi ralentir l'apprentissage en seulement quatre epochs.
+
+| Run | Changement par rapport à A | Accuracy validation | Macro-F1 validation | Durée | Run ID MLflow |
+|---|---|---:|---:|---:|---|
+| A | Référence | 0,6466 | 0,6321 | 99,32 s | `808b55333f844f9b9e4e7e0bd245cf91` |
+| B | Taux d'apprentissage : 0,0003 | 0,6165 | 0,6091 | 119,27 s | `2bd3adf9671247328a9dc78a75a32368` |
+| C | Dropout : 0,50 | 0,6165 | 0,6068 | 139,21 s | `d6268a848dce41bdadb0fad70f0bd85d` |
+
+B obtient un score final inférieur à A, ce qui va dans le sens de la prévision d'une convergence plus lente avec un taux d'apprentissage réduit. C obtient aussi un score final inférieur à A : l'augmentation du dropout n'a pas amélioré le modèle enregistré au dernier epoch. Même si la macro-F1 de C atteignait 0,6511 au troisième epoch, le modèle sauvegardé est celui du quatrième. Ces comparaisons reposent sur une seule graine et 133 images de validation ; de petits écarts ne prouvent pas qu'un réglage est meilleur en général.
+
+### Question 6
+
+Je choisis la macro-F1 comme métrique principale parce qu'elle donne le même poids aux trois classes. Je réserve le jeu de test pour une seule évaluation après le choix du modèle, afin qu'il ne serve pas à sélectionner ou ajuster les candidats.
