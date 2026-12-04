@@ -14,3 +14,13 @@
 ### Question 1
 
 Un fichier `model.pt` fonctionnel ne suffit pas à reproduire une expérience. Il ne précise pas à lui seul quelles versions du code et des données, quels paramètres et quels logiciels ont servi à entraîner le modèle.
+
+## Étape 1 — Rendre l’entraînement répétable
+
+`pyproject.toml` décrit les dépendances du projet. `uv.lock` fixe les versions à installer. `.venv/` contient l’environnement Python installé sur cet ordinateur.
+
+Les graines de Python, NumPy et PyTorch sont maintenant fixées. Le générateur du DataLoader contrôle l’ordre de mélange des données ; les workers reçoivent aussi une graine.
+
+### Question 2
+
+`random_state=42` ne garantit pas des résultats identiques bit à bit sur tous les ordinateurs. Le matériel, les versions des logiciels et certaines opérations GPU peuvent produire des différences.
